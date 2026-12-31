@@ -11,6 +11,7 @@ const env = require('./config/env');
 const { limiter } = require('./middlewares/limits');
 const { notFoundRoute, errorHandler } = require('./middlewares/errors');
 const { emailEnabled } = require('./services/email');
+const { addIndexes } = require('./services/database');
 const { dailyWork } = require('./services/membership');
 const { handle } = require('./utils/http');
 const { serveSite } = require('./web');
@@ -97,7 +98,7 @@ app.get(
   '/api/daily',
   limiter({ minutes: 60, limit: 20, message: 'Please try again later.' }),
   handle(async (req, res) => {
-    await dailyWork();
+    await Promise.all([addIndexes(), dailyWork()]);
     res.set('Cache-Control', 'no-store').json({ success: true });
   }),
 );

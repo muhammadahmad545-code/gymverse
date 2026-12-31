@@ -2,6 +2,8 @@
 
 A full-stack gym website built with the MEAN stack: MongoDB, Express, Angular and Node.js.
 
+**Live demo: https://the-gymverse.vercel.app** (sign in with one click as a demo member, trainer or admin)
+
 Members join, pick a membership, follow trainer-written programs session by session, save workout and diet plans, and message their coach. Trainers apply, get approved by an admin, and publish programs, plans, articles and photos. Admins run the gym from one dashboard, including who has paid.
 
 Every page reads and writes real data through the API. There is no hard-coded content in the website.
@@ -122,7 +124,7 @@ Free plans have limits worth knowing:
 - If `CLIENT_URL` is not set, email links use the Vercel address. Set it when you add your own domain.
 - Rate limits are counted per running copy of the server.
 
-Membership reminders go out once a day: Vercel opens `/api/daily`.
+Membership reminders go out once a day: Vercel opens `/api/daily`, which also adds database indexes that a new version needs.
 
 ### Backups
 
@@ -183,6 +185,6 @@ docs/
 
 ## Status
 
-Not online yet. It will be hosted on free plans only.
+Online at https://the-gymverse.vercel.app, on free plans only (Vercel and MongoDB Atlas).
 
 The photo gallery starts empty on purpose: it holds no stock photos. Trainers and admins upload the gym's own photos from the trainer studio (`/studio/gallery`), and an admin approves them before they appear.

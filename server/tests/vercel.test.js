@@ -30,6 +30,13 @@ describe('the live site on Vercel', () => {
     expect(await Email.countDocuments({ to: user.email })).toBe(1);
   });
 
+  test('the daily address puts back a missing index', async () => {
+    const users = mongoose.model('User').collection;
+    await users.dropIndex('email_1');
+    expect((await live().get(settings.crons[0].path)).status).toBe(200);
+    expect((await users.indexes()).find((index) => index.name === 'email_1')).toMatchObject({ unique: true });
+  });
+
   test('its pages are as well protected as on any other server', async () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'gymverse-test-'));
     fs.writeFileSync(path.join(dir, 'index.html'), '<app-root></app-root>');
