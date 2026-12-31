@@ -9,6 +9,7 @@ const { Subscriber, Issue } = require('../models/misc');
 const { protect, allow, isDemo, maskEmail } = require('../middlewares/auth');
 const { limiter } = require('../middlewares/limits');
 const { validate, emailField } = require('../middlewares/validate');
+const { inBackground } = require('../services/background');
 const { sendEmail, layout } = require('../services/email');
 const { handle, paging, pageMeta, badRequest } = require('../utils/http');
 
@@ -108,8 +109,7 @@ router.post(
       }
       await Issue.updateOne({ _id: issue._id }, { sentAt: new Date() });
     })();
-    if (env.isTest) await job;
-    else job.catch((e) => console.error('Newsletter sending stopped:', e.message));
+    await inBackground(job, 'Newsletter sending stopped');
     res.status(201).json({ success: true, data: issue, message: `Sending to ${subscribers.length} subscribers. This can take a few minutes.` });
   }),
 );

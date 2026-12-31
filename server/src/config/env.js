@@ -8,6 +8,9 @@ const isProd = process.env.NODE_ENV === 'production';
 // Only a machine that says it is for development or tests may use the built-in secrets.
 const isLocal = isTest || process.env.NODE_ENV === 'development';
 
+// Vercel says so itself.
+const onVercel = process.env.VERCEL === '1';
+
 function secret() {
   const value = process.env.JWT_SECRET || (isLocal ? 'dev-only-secret-change-me' : '');
   if (!value) throw new Error('Missing JWT_SECRET. Set a long random value (or NODE_ENV=development on your own machine).');
@@ -24,11 +27,12 @@ function required(name, fallback) {
 const env = {
   isTest,
   isProd,
+  onVercel,
   port: Number(process.env.PORT) || 3000,
   mongoUri: required('MONGODB_URI', isLocal ? 'mongodb://127.0.0.1:27017/gymverse' : undefined),
   jwtSecret: secret(),
   // How many proxies sit in front of the API (1 on most hosts). 0 means trust none, so nobody can fake their IP.
-  trustProxy: Number(process.env.TRUST_PROXY) || 0,
+  trustProxy: Number(process.env.TRUST_PROXY) || (onVercel ? 1 : 0),
   // Demo accounts are shared by every visitor. Unless this is on (your own machine and tests), the demo admin
   // only looks, and demo members and trainers cannot put text or photos on the public site.
   demoWrites: isTest || process.env.DEMO_WRITES === 'on',
@@ -38,8 +42,8 @@ const env = {
   },
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || '7d',
   // Comma-separated list of sites allowed to call the API from a browser.
-  // Render tells a service its own address, so it works there even before CLIENT_URL is set.
-  clientUrls: (process.env.CLIENT_URL || process.env.RENDER_EXTERNAL_URL || 'http://localhost:4200')
+  // Vercel tells the server its own address, so CLIENT_URL is only needed for an own domain.
+  clientUrls: (process.env.CLIENT_URL || (process.env.VERCEL_PROJECT_PRODUCTION_URL && `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`) || 'http://localhost:4200')
     .split(',')
     .map((s) => s.trim().replace(/\/$/, ''))
     .filter(Boolean),

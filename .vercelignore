@@ -1,0 +1,5 @@
+# Not needed to run the website
+docs
+client/e2e
+server/tests
+.github

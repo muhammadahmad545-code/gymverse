@@ -26,6 +26,9 @@ function getTransport() {
   return transport;
 }
 
+/** Made-up people of the demo site. Real mail to them would only bounce, which can get the sender blocked. */
+const madeUp = (address) => /@(gymverse\.demo|example\.(com|org|net))$/i.test(address);
+
 /** Wraps paragraphs in a simple, readable email layout. `paragraphs` are plain text, escaped here. */
 function layout(title, paragraphs, action) {
   const body = paragraphs.map((p) => `<p style="margin:0 0 14px;line-height:1.55">${escapeHtml(p)}</p>`).join('');
@@ -43,7 +46,7 @@ async function sendEmail({ to, subject, html, kind }) {
   const t = getTransport();
   let status = 'stored';
   let error;
-  if (t && !env.isTest) {
+  if (t && !env.isTest && !madeUp(to)) {
     try {
       await t.sendMail({ from: env.smtp.from, to, subject, html });
       status = 'sent';
@@ -61,4 +64,4 @@ async function sendEmail({ to, subject, html, kind }) {
 
 const emailEnabled = () => Boolean(getTransport());
 
-module.exports = { sendEmail, layout, emailEnabled };
+module.exports = { sendEmail, madeUp, layout, emailEnabled };

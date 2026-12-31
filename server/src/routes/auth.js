@@ -14,6 +14,7 @@ const { welcomeFriend } = require('../services/referrals');
 const { protect, signToken, notDemo } = require('../middlewares/auth');
 const { limiter } = require('../middlewares/limits');
 const { validate, emailField, ownImage } = require('../middlewares/validate');
+const { inBackground } = require('../services/background');
 const { sendEmail, layout } = require('../services/email');
 const { handle, badRequest, unauthorized, forbidden, notFound, isId } = require('../utils/http');
 
@@ -193,8 +194,7 @@ router.post(
         kind: 'reset',
         html: layout('Reset your password', ['Someone asked to reset the password for this account. The link works for one hour.', 'If it was not you, ignore this email: your password stays the same.'], { label: 'Choose a new password', url }),
       });
-      if (env.isTest) await sending;
-      else sending.catch((e) => console.error('Reset email not stored:', e.message));
+      await inBackground(sending, 'Reset email not stored');
     }
     res.json({ success: true, message: 'If that email has an account, a reset link is on its way.' });
   }),

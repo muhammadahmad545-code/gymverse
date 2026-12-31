@@ -159,4 +159,7 @@ async function renewDemoMember(now = new Date()) {
   );
 }
 
-module.exports = { DAY, WAITING, stateOf, running, view, recordPayment, voidPayment, withdraw, end, sendReminders, renewDemoMember };
+/** What has to happen every day. Running it more often changes nothing. */
+const dailyWork = () => Promise.all([sendReminders(), renewDemoMember()]);
+
+module.exports = { DAY, WAITING, stateOf, running, view, recordPayment, voidPayment, withdraw, end, sendReminders, renewDemoMember, dailyWork };

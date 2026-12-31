@@ -19,3 +19,6 @@ blob-report/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Made by the Vercel command
+.vercel/

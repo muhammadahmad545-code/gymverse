@@ -11,6 +11,8 @@ const env = require('./config/env');
 const { limiter } = require('./middlewares/limits');
 const { notFoundRoute, errorHandler } = require('./middlewares/errors');
 const { emailEnabled } = require('./services/email');
+const { dailyWork } = require('./services/membership');
+const { handle } = require('./utils/http');
 const { serveSite } = require('./web');
 
 /** Reset and confirm links are keys to an account, so they never go into the request log. */
@@ -89,8 +91,20 @@ app.use('/api/admin', require('./routes/admin'));
 app.use('/api/stats', require('./routes/stats'));
 app.use('/api/settings', require('./routes/settings'));
 
+// Vercel opens this once a day (see "crons" in vercel.json), because there the server does not run all the time.
+// It needs no password: each reminder goes out once, however often this is opened.
+app.get(
+  '/api/daily',
+  limiter({ minutes: 60, limit: 20, message: 'Please try again later.' }),
+  handle(async (req, res) => {
+    await dailyWork();
+    res.set('Cache-Control', 'no-store').json({ success: true });
+  }),
+);
+
 app.use('/api', notFoundRoute);
-if (env.isProd) serveSite(app);
+// On Vercel the website's files do not pass through here.
+if (env.isProd && !env.onVercel) serveSite(app);
 app.use(errorHandler);
 
 module.exports = app;
