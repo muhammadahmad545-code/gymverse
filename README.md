@@ -97,26 +97,32 @@ npm start
 
 Open http://localhost:4200. The login page has one-click demo accounts for a member, a trainer and an admin (password `GymVerse123`).
 
-To keep your data between runs, install MongoDB (or create a free MongoDB Atlas cluster), copy `server/.env.example` to `server/.env`, set `MONGODB_URI`, then run `npm run seed` once and `npm run dev`. (For a database that is not on your computer, `seed` asks for `--yes`; never use it on the live one.)
+To keep your data between runs, install MongoDB (or create a free MongoDB Atlas cluster), copy `server/.env.example` to `server/.env`, set `MONGODB_URI`, then run `npm run seed` once and `npm run dev`. (For a database that is not on your computer, `seed` asks for `--yes`; never use it on a real gym's.)
 
 ## Going live (free)
 
-One [Render](https://render.com) web service serves the website and the API from the same address; `render.yaml` describes it. The database is a free [MongoDB Atlas](https://www.mongodb.com/atlas) cluster and email goes through [Brevo](https://www.brevo.com) (300 a day free).
+The website and the API run on [Vercel](https://vercel.com)'s free Hobby plan, at the same address; `vercel.json` describes it. The database is a free [MongoDB Atlas](https://www.mongodb.com/atlas) cluster. Neither needs a card.
 
-1. **Atlas:** create a free cluster, a database user with a long password, and allow access from anywhere (`0.0.0.0/0`, Render's addresses change). Copy the `mongodb+srv://` address and put `/gymverse` after the host name.
-2. **Brevo:** create an account, verify the sender address and make an SMTP key. Leave blocking of unknown IP addresses off (Render's addresses change). With a Gmail sender, Brevo sends from its own `brevosend.com` address; a domain of your own keeps your name on the email.
-3. **Render:** New, Blueprint, pick this repository. Type the database address, the Brevo login, the SMTP key and the sender (`GymVerse <you@yourgym.com>`) when asked. `JWT_SECRET` is made for you.
+1. **Atlas:** create a free cluster and a database user who can only read and write the `gymverse` database, and allow access from anywhere (`0.0.0.0/0`, Vercel's addresses change). Copy the `mongodb+srv://` address and put `/gymverse` after the host name.
+2. **Vercel:** create an account and an access token, and save the token on GitHub as the repository secret `VERCEL_TOKEN`. The project is made on the first push. GitHub Actions puts every push to `main` online, but only after all tests pass.
+3. **Settings** (Vercel, project, Environment Variables): `MONGODB_URI`, `JWT_SECRET` (a long random text) and, to send real email, the `SMTP_*` settings and `EMAIL_FROM` from `server/.env.example`. Port 25 is closed on Vercel; 465 and 587 work.
 4. **Your admin account:** register on the live site, then on your computer run `MONGODB_URI="<live address>" npm run make-admin -- you@example.com` in `server`. Sign out and in.
-5. **Fill in the gym:** Site settings (address, hours, map), then Membership plans. Visitors see no address or hours until Site settings is saved once.
 
-Do **not** run `npm run seed` on the live database: it adds sample people and demo logins.
+### Demo or real gym
+
+`DEMO_LOGIN` decides what the site is.
+
+- **Demo** (`on`, the live site): the sign-in page offers shared demo accounts, a bar on every page says that the gym is made up, and labels mark the example address, prices and reviews. Fill the database once with `MONGODB_URI="<live address>" npm run seed -- --yes`. Keep `DEMO_WRITES` off, so visitors who share the demo accounts cannot change what others see.
+- **Real gym** (`off`): all of that disappears. Start with a new, empty database, never seed it, and fill in Site settings and Membership plans. Visitors see no address or hours until Site settings is saved once. Vercel's Hobby plan is meant for personal projects, so check its terms before running a business on it.
 
 Free plans have limits worth knowing:
-- The server sleeps after 15 minutes without visitors, and the next visitor waits about a minute.
-- The database holds 0.5 GB and keeps **no backups**. Run `npm run backup` (below) every week.
-- If `CLIENT_URL` is not set, email links use the Render address. Set it when you add your own domain.
+- After a quiet time the first visitor waits a few seconds while the server starts.
+- When the free use of a month is used up, Vercel pauses the site instead of charging.
+- The database holds 0.5 GB, pauses after 30 days without use, and keeps **no backups**. Run `npm run backup` (below) every week.
+- If `CLIENT_URL` is not set, email links use the Vercel address. Set it when you add your own domain.
+- Rate limits are counted per running copy of the server.
 
-On the first day, check the two things that cannot be tried before the site is online: register with a real address and see that the email arrives (check spam too), and open the site on an iPhone and an Android phone.
+Membership reminders go out once a day: Vercel opens `/api/daily`.
 
 ### Backups
 
@@ -162,6 +168,8 @@ server/
   src/utils        small helpers: paging, money, the gym's time zone
   scripts/         starting content, in-memory dev server, make-admin, backup and restore
   tests/           API tests
+api/
+  index.js         the same API as a Vercel function
 client/
   src/app/core     API client, sign-in state, guards, scrolling, types
   src/app/layout   header, footer, account menu, site search

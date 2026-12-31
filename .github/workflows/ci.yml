@@ -66,3 +66,20 @@ jobs:
           name: playwright-report
           path: client/playwright-report
           retention-days: 7
+
+  publish:
+    name: Put the website online
+    needs: [server, client, e2e]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency:
+      group: publish
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npx --yes vercel@69.12.0 deploy --prod --yes --project the-gymverse --create-if-missing --scope muhammad-ahmad23
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
