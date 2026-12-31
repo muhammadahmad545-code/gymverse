@@ -1,3 +1,4 @@
+import { DemoNote } from '../shared/demo';
 import { Spotlight } from '../shared/fx';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -11,7 +12,7 @@ import { Spinner } from '../shared/ui';
 
 @Component({
   selector: 'app-footer',
-  imports: [Spotlight, RouterLink, FormsModule, Icon, Logo, OpenNow, Spinner],
+  imports: [DemoNote, Spotlight, RouterLink, FormsModule, Icon, Logo, OpenNow, Spinner],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <footer class="bg-rubber mt-auto text-ink-300">
@@ -23,7 +24,7 @@ import { Spinner } from '../shared/ui';
         <div>
           <a routerLink="/" class="text-white" aria-label="GymVerse home"><app-logo /></a>
           <p class="mt-5 max-w-[16rem] text-lg leading-snug text-ink-200">{{ gym.tagline() }}</p>
-          <p class="mt-4 text-sm text-ink-400">{{ gym.area() }}</p>
+          <p class="mt-4 text-sm text-ink-400">{{ gym.area() }} <app-demo-note text="Example address" /></p>
           <p class="mt-2 text-sm text-ink-200"><app-open-now /></p>
         </div>
         <div>

@@ -1,3 +1,4 @@
+import { DemoNote } from '../../shared/demo';
 import { Spotlight, Velocity, Words } from '../../shared/fx';
 import { Flow } from '../../shared/flow';
 import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
@@ -19,7 +20,7 @@ import { Quotes } from './quotes';
 
 @Component({
   selector: 'app-home-page',
-  imports: [Words, Velocity, Spotlight, Flow, FlexHero, LiftStory, ProgramReel, CoachShowcase, Quotes, OpenNow, Reveal, Shot, Sparks, RouterLink, Icon, LoadedBar, SkeletonGrid, ErrorBox, LabelPipe],
+  imports: [DemoNote, Words, Velocity, Spotlight, Flow, FlexHero, LiftStory, ProgramReel, CoachShowcase, Quotes, OpenNow, Reveal, Shot, Sparks, RouterLink, Icon, LoadedBar, SkeletonGrid, ErrorBox, LabelPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-flex-hero [stats]="stats.data()" />
@@ -82,6 +83,7 @@ import { Quotes } from './quotes';
         <div class="mt-10 grid gap-8 border-t border-white/20 pt-8 sm:grid-cols-2 lg:grid-cols-[1.2fr_1.4fr_auto] lg:items-end">
           <div>
             <p class="display text-3xl">{{ gym.area() }}</p>
+            <app-demo-note text="Example address" />
             <p class="mt-3 text-lg font-semibold"><app-open-now /></p>
           </div>
           <dl class="grid max-w-sm grid-cols-[auto_1fr] content-start gap-x-6 gap-y-2 text-ink-200">

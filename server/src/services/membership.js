@@ -150,4 +150,13 @@ async function sendReminders(now = new Date()) {
   return sent;
 }
 
-module.exports = { DAY, WAITING, stateOf, running, view, recordPayment, voidPayment, withdraw, end, sendReminders };
+/** Keeps the shared demo member's sample membership running, however long ago the sample data was added. */
+async function renewDemoMember(now = new Date()) {
+  if (!env.demoLogin) return;
+  await User.updateOne(
+    { email: 'member@gymverse.demo', 'membership.status': 'active', 'membership.renewsAt': { $lt: new Date(now.getTime() + 2 * DAY) } },
+    { $set: { 'membership.renewsAt': new Date(now.getTime() + 10 * DAY) } },
+  );
+}
+
+module.exports = { DAY, WAITING, stateOf, running, view, recordPayment, voidPayment, withdraw, end, sendReminders, renewDemoMember };

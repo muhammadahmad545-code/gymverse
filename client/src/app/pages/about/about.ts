@@ -1,3 +1,4 @@
+import { DemoNote } from '../../shared/demo';
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject } from '@angular/core';
 import { Flow } from '../../shared/flow';
 import { RouterLink } from '@angular/router';
@@ -10,7 +11,7 @@ import { Loader, UI } from '../../shared/ui';
 
 @Component({
   selector: 'app-about-page',
-  imports: [RouterLink, Flow, Shot, ...UI],
+  imports: [DemoNote, RouterLink, Flow, Shot, ...UI],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <!-- Intro -->
@@ -122,7 +123,7 @@ import { Loader, UI } from '../../shared/ui';
         </div>
         <div class="card-pad flex flex-col">
           <h2 class="flex items-center gap-2 text-lg font-semibold"><app-icon name="map-pin" class="text-brand-600" /> Find us</h2>
-          <p class="mt-4 text-ink-700">{{ gym.area() }}</p>
+          <p class="mt-4 text-ink-700">{{ gym.area() }} <app-demo-note text="Example address" /></p>
           <p class="text-sm text-ink-500">{{ gym.city() }}</p>
           <div class="mt-auto flex flex-wrap gap-2 pt-6">
             <a routerLink="/contact" class="btn-primary">Map and contact form</a>

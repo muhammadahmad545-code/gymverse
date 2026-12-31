@@ -1,3 +1,4 @@
+import { DemoNote } from '../../shared/demo';
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, output, signal, untracked } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -16,13 +17,13 @@ import { Dialog } from '../../shared/dialog';
 @Component({
   selector: 'app-reviews',
   host: { class: 'block' },
-  imports: [FormsModule, RouterLink, DatePipe, ...UI],
+  imports: [DemoNote, FormsModule, RouterLink, DatePipe, ...UI],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section aria-labelledby="reviews-title">
       <div class="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 class="display text-2xl">Reviews</h2>
+          <div class="flex flex-wrap items-center gap-3"><h2 class="display text-2xl">Reviews</h2><app-demo-note text="Example reviews" /></div>
           <div class="mt-1"><app-stars [value]="rating().average" [count]="rating().count" [size]="16" /></div>
         </div>
       </div>

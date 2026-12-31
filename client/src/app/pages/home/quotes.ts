@@ -1,3 +1,4 @@
+import { DemoNote } from '../../shared/demo';
 import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
 import { PublicStats } from '../../core/models';
 import { Icon } from '../../shared/icon';
@@ -8,7 +9,7 @@ import { Sparks } from '../../shared/scenery';
 /** Member reviews set like a magazine pull quote, one at a time. */
 @Component({
   selector: 'app-quotes',
-  imports: [Icon, Flow, Words, Sparks],
+  imports: [DemoNote, Icon, Flow, Words, Sparks],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="quotes page" aria-labelledby="reviews-title">
@@ -18,6 +19,7 @@ import { Sparks } from '../../shared/scenery';
       <div class="quote-score">
         <p class="display text-[clamp(6rem,13vw,12rem)] leading-[0.8] text-brand-500"><app-flow [value]="stats().averageRating" [from]="0" [decimals]="1" /></p>
         <p class="kicker mt-3 !text-ink-600">out of 5, from {{ stats().reviews }} member reviews</p>
+        <p class="mt-3"><app-demo-note text="Example reviews" /></p>
       </div>
       <div class="quote-body">
         @for (r of current(); track r._id) {

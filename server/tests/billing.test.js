@@ -2,7 +2,7 @@ const User = require('../src/models/User');
 const Payment = require('../src/models/Payment');
 const MembershipPlan = require('../src/models/MembershipPlan');
 const { Email, Notification } = require('../src/models/misc');
-const { sendReminders } = require('../src/services/membership');
+const { renewDemoMember, sendReminders } = require('../src/services/membership');
 const { api, makeUser, makeAdmin } = require('./helpers');
 
 const DAY = 86400000;
@@ -178,6 +178,20 @@ describe('members and expiry', () => {
     expect(await sendReminders(inDays(3))).toBe(1);
     expect(await sendReminders(inDays(3))).toBe(0);
     expect(await Email.countDocuments({ to: member.user.email })).toBe(2);
+  });
+
+  test('the demo member stays a member, but only on a demo site', async () => {
+    const membership = { plan: plan._id, billing: 'monthly', status: 'active', renewsAt: inDays(-30) };
+    const demo = await makeUser({ email: 'member@gymverse.demo', membership });
+    const real = await makeUser({ membership });
+    const ends = async (who) => (await User.findById(who.user._id)).membership.renewsAt.getTime();
+    process.env.DEMO_LOGIN = 'off';
+    await renewDemoMember();
+    delete process.env.DEMO_LOGIN;
+    expect(await ends(demo)).toBeLessThan(Date.now());
+    await renewDemoMember();
+    expect(await ends(demo)).toBeGreaterThan(Date.now());
+    expect(await ends(real)).toBeLessThan(Date.now());
   });
 
   test('the owner adds a walk-in member, who sets their own password', async () => {

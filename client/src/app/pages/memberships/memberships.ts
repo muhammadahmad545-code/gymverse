@@ -1,3 +1,4 @@
+import { DemoNote } from '../../shared/demo';
 import { Slide, Spotlight } from '../../shared/fx';
 import { Flow } from '../../shared/flow';
 import { ChangeDetectionStrategy, Component, OnInit, computed, effect, inject, signal, untracked } from '@angular/core';
@@ -15,7 +16,7 @@ import { RadioKeys } from '../../shared/radio-keys';
 
 @Component({
   selector: 'app-memberships-page',
-  imports: [Slide, Spotlight, Flow, RouterLink, DatePipe, LoadedBar, ...UI, RadioKeys],
+  imports: [DemoNote, Slide, Spotlight, Flow, RouterLink, DatePipe, LoadedBar, ...UI, RadioKeys],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-page-head shot="cable" at="50% 22%" title="Join the gym" text="Choose a plan and join online in a minute. You pay at the front desk, so no card details are taken here." />
@@ -86,6 +87,7 @@ import { RadioKeys } from '../../shared/radio-keys';
         } @else if (plans.error()) {
           <app-error [message]="plans.error()!" (retry)="plans.load()" />
         } @else if (plans.data(); as list) {
+          <p class="mb-4 text-center"><app-demo-note text="Example prices. Nobody has to pay." /></p>
           <div class="pricing">
             @for (plan of list; track plan._id; let i = $index) {
               <div appSpotlight class="price" [class.is-star]="plan.highlighted">

@@ -1,3 +1,4 @@
+import { DemoNote } from '../../shared/demo';
 import { ChangeDetectionStrategy, Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { DomSanitizer } from '@angular/platform-browser';
@@ -13,7 +14,7 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 @Component({
   selector: 'app-contact-page',
-  imports: [FormsModule, RouterLink, OpenNow, ...UI],
+  imports: [DemoNote, FormsModule, RouterLink, OpenNow, ...UI],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-page-head shot="hall" at="50% 30%" title="Talk to the gym" text="Questions about memberships, classes or the site? Send us a message and the front desk team will reply by email." />
@@ -99,7 +100,7 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
           <div class="card overflow-hidden">
             <div class="p-5 sm:p-6">
               <h2 class="flex items-center gap-2 font-semibold"><app-icon name="map-pin" [size]="18" class="text-brand-600" /> Where we are</h2>
-              <p class="mt-2 text-sm text-ink-600">{{ gym.area() }}</p>
+              <p class="mt-2 text-sm text-ink-600">{{ gym.area() }} <app-demo-note text="Example address" /></p>
             </div>
             <iframe [src]="mapUrl()" [title]="'Map of ' + gym.area()" class="dark-map h-64 w-full border-0 border-t border-ink-200" loading="lazy" referrerpolicy="no-referrer"></iframe>
             <p class="px-5 py-2 text-xs text-ink-500">Map data from OpenStreetMap contributors</p>

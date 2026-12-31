@@ -5,7 +5,7 @@ const mongoose = require('mongoose');
 const env = require('./config/env');
 const app = require('./app');
 const { emailEnabled } = require('./services/email');
-const { sendReminders } = require('./services/membership');
+const { renewDemoMember, sendReminders } = require('./services/membership');
 
 /** Settings that fail quietly on a live server, so say so once at startup. */
 function warnAboutSettings() {
@@ -23,7 +23,7 @@ async function start() {
 
   // Once after starting and then every few hours. Free hosts put idle servers to sleep, and each
   // wake-up is a start, so reminders still go out.
-  const remind = () => sendReminders().catch((err) => console.error('Reminders failed:', err.message));
+  const remind = () => Promise.all([sendReminders(), renewDemoMember()]).catch((err) => console.error('Reminders failed:', err.message));
   setTimeout(remind, 10_000).unref();
   setInterval(remind, 6 * 60 * 60 * 1000).unref();
 
