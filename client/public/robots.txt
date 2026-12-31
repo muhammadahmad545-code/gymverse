@@ -1,0 +1,7 @@
+# Pages behind a sign-in have nothing for a search engine. Leave /api/ open: public pages load from it.
+User-agent: *
+Disallow: /admin
+Disallow: /auth
+Disallow: /dashboard
+Disallow: /notifications
+Disallow: /studio

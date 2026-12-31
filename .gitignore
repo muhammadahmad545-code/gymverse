@@ -1,0 +1,21 @@
+# Secrets: every .env file except the example
+.env*
+!.env.example
+
+# Installed packages
+node_modules/
+
+# Made by builds and tests
+dist/
+.angular/
+coverage/
+playwright-report/
+test-results/
+blob-report/
+*.log
+
+# Editors and operating systems
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
