@@ -80,6 +80,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - run: npx --yes vercel@69.12.0 deploy --prod --yes --project the-gymverse --create-if-missing --scope muhammad-ahmad23
+      # A pasted key easily brings a line break along, which Vercel refuses.
+      - run: |
+          export VERCEL_TOKEN="$(printf '%s' "$VERCEL_TOKEN" | tr -d '[:space:]')"
+          npx --yes vercel@69.12.0 deploy --prod --yes --project the-gymverse --create-if-missing --scope muhammad-ahmad23
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
